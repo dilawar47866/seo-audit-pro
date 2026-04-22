@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEO Audit Pro - Professional Site Auditing Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+        
+        .tagline {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        input[type="url"],
+        select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        #loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        #results {
+            display: none;
+        }
+        
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: conic-gradient(#667eea 0deg, #764ba2 360deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            position: relative;
+        }
+        
+        .score-circle::before {
+            content: '';
+            position: absolute;
+            width: 130px;
+            height: 130px;
+            background: white;
+            border-radius: 50%;
+        }
+        
+        .score-number {
+            position: relative;
+            z-index: 1;
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .result-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .result-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        .issue-item {
+            padding: 15px;
+            margin: 10px 0;
+            background: white;
+            border-left: 4px solid #ffc107;
+            border-radius: 5px;
+            line-height: 1.6;
+        }
+        
+        .issue-item.error {
+            border-left-color: #dc3545;
+        }
+        
+        .issue-item.info {
+            border-left-color: #28a745;
+        }
+        
+        .page-analysis {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .page-analysis.good {
+            border-left-color: #28a745;
+        }
+        
+        .page-analysis.warning {
+            border-left-color: #ffc107;
+        }
+        
+        .page-analysis.poor {
+            border-left-color: #dc3545;
+        }
+        
+        .page-url {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+        
+        .page-score {
+            display: inline-block;
+            padding: 5px 15px;
+            background: #667eea;
+            color: white;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .page-score.good { background: #28a745; }
+        .page-score.warning { background: #ffc107; }
+        .page-score.poor { background: #dc3545; }
+        
+        .page-issues {
+            margin-top: 10px;
+        }
+        
+        .page-issues li {
+            margin: 8px 0;
+            padding-left: 10px;
+        }
+        
+        .recommendation {
+            padding: 15px;
+            margin: 10px 0;
+            background: white;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+            line-height: 1.6;
+        }
+        
+        .ai-analysis {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 2px solid #667eea;
+        }
+        
+        .ai-badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .sub-issues {
+            margin-left: 20px;
+            margin-top: 10px;
+            font-size: 0.95em;
+            color: #666;
+        }
+
+        .sub-issues li {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 SEO Audit Pro</h1>
+            <p class="tagline">AI-Powered SEO Analysis - Get Specific, Actionable Insights</p>
+        </header>
+
+        <div class="card">
+            <h2 style="margin-bottom: 30px; color: #333;">Start Your Free SEO Audit</h2>
+            
+            <form id="auditForm">
+                <div class="input-group">
+                    <label for="url">Website URL</label>
+                    <input type="url" id="url" name="url" placeholder="https://yourwebsite.com" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="depth">Crawl Depth</label>
+                    <select id="depth" name="depth">
+                        <option value="1">Level 1 (Homepage only)</option>
+                        <option value="2" selected>Level 2 (Recommended)</option>
+                        <option value="3">Level 3 (Deep crawl)</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn" id="submitBtn">
+                    🔍 Start Free Audit
+                </button>
+            </form>
+        </div>
+
+        <div id="loading">
+            <div class="spinner"></div>
+            <h3>Analyzing your website...</h3>
+            <p>AI is crawling your site and analyzing SEO issues. This may take 2-5 minutes.</p>
+        </div>
+
+        <div id="results" class="card">
+            <h2 style="text-align: center; margin-bottom: 30px;">📊 Your SEO Audit Report</h2>
+            
+            <div style="text-align: center;">
+                <h3>Overall SEO Score</h3>
+                <div class="score-circle">
+                    <div class="score-number" id="overallScore">0</div>
+                </div>
+            </div>
+
+            <div id="resultsContent"></div>
+
+            <button onclick="window.print()" class="btn" style="margin-top: 30px;">
+                📄 Download PDF Report
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('auditForm');
+        const loading = document.getElementById('loading');
+        const results = document.getElementById('results');
+        const submitBtn = document.getElementById('submitBtn');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const url = document.getElementById('url').value;
+            const depth = document.getElementById('depth').value;
+
+            form.parentElement.style.display = 'none';
+            loading.style.display = 'block';
+            submitBtn.disabled = true;
+
+            try {
+                const startResponse = await fetch('/api/audit/start', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url, depth: parseInt(depth) })
+                });
+
+                const { auditId } = await startResponse.json();
+
+                const checkResults = async () => {
+                    const reportResponse = await fetch(`/api/audit/report/${auditId}`);
+                    const report = await reportResponse.json();
+
+                    if (report.status === 'completed') {
+                        displayResults(report);
+                    } else if (report.status === 'failed') {
+                        alert('Audit failed: ' + report.error);
+                        resetForm();
+                    } else {
+                        setTimeout(checkResults, 5000);
+                    }
+                };
+
+                setTimeout(checkResults, 5000);
+
+            } catch (error) {
+                alert('Error: ' + error.message);
+                resetForm();
+            }
+        });
+
+        function displayResults(report) {
+            loading.style.display = 'none';
+            results.style.display = 'block';
+
+            document.getElementById('overallScore').textContent = report.score;
+
+            let html = '';
+
+            // Technical SEO
+            if (report.results.technical) {
+                html += `
+                    <div class="result-section">
+                        <h3>🔧 Technical SEO (Score: ${report.results.technical.score}/100)</h3>
+                        ${report.results.technical.issues.map(issue => {
+                            let issueHtml = `<div class="issue-item ${issue.type}">${issue.message}`;
+                            if (issue.pages && issue.pages.length > 0) {
+                                issueHtml += `<ul class="sub-issues">`;
+                                issue.pages.forEach(page => {
+                                    issueHtml += `<li>${page}</li>`;
+                                });
+                                issueHtml += `</ul>`;
+                            }
+                            if (issue.pageDetails) {
+                                issueHtml += `<ul class="sub-issues">`;
+                                issue.pageDetails.forEach(detail => {
+                                    issueHtml += `<li><strong>${detail.page}</strong>: ${detail.issue}`;
+                                    if (detail.images) {
+                                        issueHtml += `<br><small>Images: ${detail.images.join(', ')}</small>`;
+                                    }
+                                    issueHtml += `</li>`;
+                                });
+                                issueHtml += `</ul>`;
+                            }
+                            issueHtml += `</div>`;
+                            return issueHtml;
+                        }).join('')}
+                    </div>
+                `;
+            }
+
+            // On-Page SEO with detailed issues
+            if (report.results.onPage) {
+                html += `
+                    <div class="result-section">
+                        <h3>📄 On-Page SEO Analysis</h3>
+                        <p style="margin-bottom: 20px;">Pages sorted by priority (issues first)</p>
+                        ${report.results.onPage.map(page => {
+                            let scoreClass = 'good';
+                            let pageClass = 'good';
+                            if (page.score < 60) { scoreClass = 'poor'; pageClass = 'poor'; }
+                            else if (page.score < 80) { scoreClass = 'warning'; pageClass = 'warning'; }
+                            
+                            return `
+                                <div class="page-analysis ${pageClass}">
+                                    <div class="page-url">${page.url}</div>
+                                    <span class="page-score ${scoreClass}">Score: ${page.score}/100</span>
+                                    
+                                    ${page.title ? `<p><strong>Title:</strong> ${page.title} <em>(${page.titleLength} chars)</em></p>` : ''}
+                                    ${page.metaDescLength > 0 ? `<p><strong>Meta Description Length:</strong> ${page.metaDescLength} chars</p>` : ''}
+                                    <p><strong>Word Count:</strong> ${page.wordCount} words</p>
+                                    
+                                    ${page.issues.length > 0 ? `
+                                        <div class="page-issues">
+                                            <strong>Issues Found:</strong>
+                                            <ul>
+                                                ${page.issues.map(issue => `<li>${issue}</li>`).join('')}
+                                            </ul>
+                                        </div>
+                                    ` : '<p style="color: #28a745; font-weight: bold;">✓ No issues found - Great job!</p>'}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+
+            // AI Deep Analysis
+            if (report.results.aiDeepAnalysis) {
+                html += `
+                    <div class="result-section">
+                        <h3>🤖 AI Deep Page Analysis</h3>
+                        <span class="ai-badge">Powered by OpenAI</span>
+                        <div class="ai-analysis">
+                            ${report.results.aiDeepAnalysis.analysis ? 
+                                `<p style="white-space: pre-line;">${report.results.aiDeepAnalysis.analysis}</p>` : 
+                                '<p>All pages are well optimized!</p>'}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // AI Content Analysis
+            if (report.results.content) {
+                html += `
+                    <div class="result-section">
+                        <h3>💡 AI Content Recommendations</h3>
+                        ${report.results.content.map(content => `
+                            <div class="ai-analysis">
+                                <strong>${content.url}</strong>
+                                <p style="margin-top: 10px; white-space: pre-line;">${content.recommendations || content.error}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            // Performance
+            if (report.results.performance) {
+                html += `
+                    <div class="result-section">
+                        <h3>⚡ Performance Analysis</h3>
+                        <p><strong>Load Time:</strong> ${report.results.performance.loadTime}ms</p>
+                        <p><strong>Rating:</strong> ${report.results.performance.rating}</p>
+                    </div>
+                `;
+            }
+
+            // AI Recommendations
+            if (report.results.recommendations) {
+                html += `
+                    <div class="result-section">
+                        <h3>🎯 AI-Powered Recommendations</h3>
+                        <span class="ai-badge">Prioritized Action Plan</span>
+                        ${report.results.recommendations.map(rec => `
+                            <div class="recommendation">${rec}</div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            // Backlinks
+            if (report.results.backlinks) {
+                html += `
+                    <div class="result-section">
+                        <h3>🔗 Backlinks Analysis</h3>
+                        <p><strong>Estimated Backlinks:</strong> ${report.results.backlinks.estimatedBacklinks}</p>
+                    </div>
+                `;
+            }
+
+            document.getElementById('resultsContent').innerHTML = html;
+        }
+
+        function resetForm() {
+            form.parentElement.style.display = 'block';
+            loading.style.display = 'none';
+            submitBtn.disabled = false;
+        }
+    </script>
+</body>
+</html>
