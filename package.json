@@ -8,7 +8,7 @@
     "dev": "nodemon src/server.js"
   },
   "engines": {
-    "node": "18.x"
+    "node": "20.x"
   },
   "dependencies": {
     "apify-client": "^2.7.1",
